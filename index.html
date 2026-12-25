@@ -1,92 +1,84 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#49372A">
-  <title>Mon Atelier Boulangerie</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #f7f1e8;
-      color: #49372a;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      background: #49372a;
-      color: white;
-      padding: 22px;
-      border-radius: 18px;
-    }
-    h1 { font-size: 25px; }
-    .card {
-      background: white;
-      padding: 18px;
-      margin-top: 16px;
-      border-radius: 15px;
-    }
-    button {
-      background: #49372a;
-      color: white;
-      border: 0;
-      padding: 12px;
-      border-radius: 10px;
-      margin: 5px 0;
-      cursor: pointer;
-    }
-    input {
-      padding: 10px;
-      width: 90%;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon Atelier</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f7f1e7;color:#35291f;margin:0;padding:20px}
+h1{text-align:center}
+section{background:white;padding:16px;margin:14px 0;border-radius:12px}
+input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{background:#795438;color:white;border:0;font-weight:bold}
+.recipe{border-bottom:1px solid #ddd;padding:12px 0}
+.small{font-size:13px;color:#666}
+</style>
 </head>
 <body>
-  <header>
-    <h1>🥖 Mon Atelier</h1>
-    <p>Mon planning boulangerie</p>
-  </header>
+<h1>🥖 Mon Atelier</h1>
 
-  <section class="card">
-    <h2>📅 Mon planning</h2>
-    <p>Organise tes fabrications quotidiennes.</p>
-    <input id="tache" placeholder="Nouvelle fabrication">
-    <button onclick="ajouterTache()">Ajouter</button>
-    <ul id="liste"></ul>
-  </section>
+<section>
+<h2>📋 Mon planning</h2>
+<input id="task" placeholder="Nouvelle tâche">
+<button onclick="addTask()">Ajouter une tâche</button>
+<div id="tasks"></div>
+</section>
 
-  <section class="card">
-    <h2>📖 Mes recettes</h2>
-    <button onclick="recette('Baguette tradition')">Baguette tradition</button>
-    <button onclick="recette('Pain complet')">Pain complet</button>
-    <button onclick="recette('Pain de campagne')">Pain de campagne</button>
-    <button onclick="recette('Pain aux céréales')">Pain aux céréales</button>
-    <div id="details"></div>
-  </section>
+<section>
+<h2>📖 Mes recettes</h2>
+<button onclick="showForm()">+ Ajouter une recette</button>
+<div id="form" hidden>
+<input id="name" placeholder="Nom de la recette">
+<textarea id="ingredients" placeholder="Ingrédients et quantités (ex : farine 1000 g, eau 650 g, sel 20 g, levure 5 g)"></textarea>
+<textarea id="steps" placeholder="Étapes de fabrication, pétrissage, fermentation, façonnage, cuisson..."></textarea>
+<button onclick="saveRecipe()">Enregistrer la recette</button>
+<button onclick="hideForm()">Annuler</button>
+</div>
+<div id="recipes"></div>
+</section>
 
-  <script>
-    function ajouterTache() {
-      const champ = document.getElementById('tache');
-      if (!champ.value.trim()) return;
-      const li = document.createElement('li');
-      li.textContent = champ.value;
-      li.onclick = () => li.style.textDecoration =
-        'line-through';
-      document.getElementById('liste').appendChild(li);
-      champ.value = '';
-    }
+<script>
+let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+let recipes=JSON.parse(localStorage.getItem('recipes')||'[]');
 
-    function recette(nom) {
-      document.getElementById('details').innerHTML =
-        '<h3>' + nom + '</h3>' +
-        '<p>Cette fiche accueillera les ingrédients, ' +
-        'les étapes et les photos de fabrication.</p>';
-    }
-  </script>
+function saveData(){
+localStorage.setItem('tasks',JSON.stringify(tasks));
+localStorage.setItem('recipes',JSON.stringify(recipes));
+}
+function addTask(){
+let v=document.getElementById('task').value.trim();
+if(!v)return;
+tasks.push({name:v,done:false});
+document.getElementById('task').value='';
+saveData();renderTasks();
+}
+function renderTasks(){
+document.getElementById('tasks').innerHTML=tasks.map((t,i)=>
+`<div class="recipe"><label><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleTask(${i})"> ${t.done?'<s>':''}${escapeHTML(t.name)}${t.done?'</s>':''}</label></div>`
+).join('');
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;saveData();renderTasks();}
+function showForm(){document.getElementById('form').hidden=false;}
+function hideForm(){document.getElementById('form').hidden=true;}
+function saveRecipe(){
+let name=document.getElementById('name').value.trim();
+let ingredients=document.getElementById('ingredients').value.trim();
+let steps=document.getElementById('steps').value.trim();
+if(!name){alert('Entre le nom de la recette');return;}
+recipes.push({name,ingredients,steps});
+saveData();renderRecipes();
+document.getElementById('name').value='';
+document.getElementById('ingredients').value='';
+document.getElementById('steps').value='';
+hideForm();
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderRecipes(){
+document.getElementById('recipes').innerHTML=recipes.map(r=>
+`<div class="recipe"><h3>${escapeHTML(r.name)}</h3><b>Ingrédients</b><p>${escapeHTML(r.ingredients).replace(/\n/g,'<br>')}</p><b>Fabrication</b><p>${escapeHTML(r.steps).replace(/\n/g,'<br>')}</p></div>`
+).join('');
+}
+renderTasks();renderRecipes();
+</script>
 </body>
 </html>
-
-
