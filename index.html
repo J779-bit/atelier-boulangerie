@@ -58,7 +58,9 @@ document.getElementById('tasks').innerHTML=tasks.map((t,i)=>
 ).join('');
 }
 function toggleTask(i){tasks[i].done=!tasks[i].done;saveData();renderTasks();}
-function showForm(){document.getElementById('form').hidden=false;}
+function showForm(){
+  document.getElementById('form').removeAttribute('hidden');
+}
 function hideForm(){document.getElementById('form').hidden=true;}
 function saveRecipe(){
 let name=document.getElementById('name').value.trim();
