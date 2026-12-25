@@ -1,86 +1,365 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#65452f">
 <title>Mon Atelier</title>
+<link rel="manifest" href="manifest.json">
 <style>
-body{font-family:Arial,sans-serif;background:#f7f1e7;color:#35291f;margin:0;padding:20px}
-h1{text-align:center}
-section{background:white;padding:16px;margin:14px 0;border-radius:12px}
-input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{background:#795438;color:white;border:0;font-weight:bold}
-.recipe{border-bottom:1px solid #ddd;padding:12px 0}
-.small{font-size:13px;color:#666}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#f4eee5;color:#35291f;font-family:Arial,sans-serif}
+header{text-align:center;padding:12px}
+h1{margin:5px;font-size:28px}
+h2{font-size:21px}
+section,.panel{background:white;border-radius:14px;padding:16px;margin:14px 0}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:9px;padding:12px;background:#765238;color:white;font-weight:bold;margin:5px 3px 5px 0}
+button.secondary{background:#e9dfd3;color:#493727}
+button.danger{background:#a33d32}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cfc5b9;border-radius:8px;margin:5px 0 12px;background:white}
+textarea{min-height:90px}
+label{font-weight:bold;font-size:14px}
+.small{font-size:13px;color:#75695e}
+.task{padding:10px 0;border-bottom:1px solid #eee}
+.recipe-card{border-bottom:1px solid #e8dfd5;padding:12px 0}
+.step-card{border:1px solid #e5dbd0;border-radius:10px;padding:12px;margin:12px 0}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.photos img{width:105px;height:105px;object-fit:cover;border-radius:8px}
+.hidden{display:none!important}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
 </style>
 </head>
 <body>
+<header>
 <h1>🥖 Mon Atelier</h1>
+<p class="small">Mon outil de production en boulangerie</p>
+</header>
 
 <section>
-<h2>📋 Mon planning</h2>
-<input id="task" placeholder="Nouvelle tâche">
-<button onclick="addTask()">Ajouter une tâche</button>
-<div id="tasks"></div>
+<h2>📋 Planning de production</h2>
+<input id="taskInput" placeholder="Ajouter une tâche au planning">
+<button onclick="addTask()">+ Ajouter une tâche</button>
+<div id="taskList"></div>
 </section>
 
 <section>
-<h2>📖 Mes recettes</h2>
-<button onclick="showForm()">+ Ajouter une recette</button>
-<div id="form" hidden>
-<input id="name" placeholder="Nom de la recette">
-<textarea id="ingredients" placeholder="Ingrédients et quantités (ex : farine 1000 g, eau 650 g, sel 20 g, levure 5 g)"></textarea>
-<textarea id="steps" placeholder="Étapes de fabrication, pétrissage, fermentation, façonnage, cuisson..."></textarea>
+<h2>📖 Carnet de recettes</h2>
+<button onclick="newRecipe()">+ Ajouter une recette</button>
+<div id="recipeList"></div>
+</section>
+
+<section id="recipeForm" class="hidden">
+<h2 id="formTitle">Nouvelle recette</h2>
+<label>Nom de la recette</label>
+<input id="recipeName" placeholder="Ex. : Baguette tradition">
+
+<label>Catégorie</label>
+<select id="recipeCategory">
+<option>Pains courants</option>
+<option>Pains spéciaux</option>
+<option>Pains au levain</option>
+<option>Viennoiseries</option>
+<option>Autres fabrications</option>
+</select>
+
+<label>Nombre de pièces</label>
+<input id="recipePieces" type="number" min="1" placeholder="Ex. : 30">
+
+<label>Poids d'un pâton (en grammes)</label>
+<input id="recipeWeight" type="number" min="1" placeholder="Ex. : 350">
+
+<h3>⚖️ Composition et ingrédients</h3>
+<p class="small">Indique un ingrédient par ligne, avec sa quantité en grammes et son pourcentage boulanger si tu le connais.</p>
+<textarea id="recipeIngredients" placeholder="Farine T65 : 10000 g – 100 %&#10;Eau : 6500 g – 65 %&#10;Sel : 200 g – 2 %&#10;Levure : 50 g – 0,5 %"></textarea>
+
+<h3>🌡️ Paramètres professionnels</h3>
+<textarea id="recipeParameters" placeholder="Température de base :&#10;Température de pâte :&#10;Pétrissage :&#10;Pointage :&#10;Rabats :&#10;Détente :&#10;Apprêt :&#10;Cuisson : température, durée, buée..."></textarea>
+
+<h3>👨‍🍳 Étapes de fabrication et photos</h3>
+<p class="small">Ajoute chaque étape séparément. Pour chaque étape, tu peux choisir plusieurs photos dans la photothèque de ton iPhone.</p>
+<div id="stepsContainer"></div>
+<button class="secondary" onclick="addStep()">+ Ajouter une étape</button>
+
+<div class="actions">
 <button onclick="saveRecipe()">Enregistrer la recette</button>
-<button onclick="hideForm()">Annuler</button>
+<button class="secondary" onclick="cancelForm()">Annuler</button>
 </div>
-<div id="recipes"></div>
 </section>
+
+<section id="recipeDetail" class="hidden">
+<div id="detailContent"></div>
+<div class="actions">
+<button class="secondary" onclick="editCurrentRecipe()">Modifier</button>
+<button class="danger" onclick="deleteCurrentRecipe()">Supprimer</button>
+<button class="secondary" onclick="closeDetail()">Fermer</button>
+</div>
+</section>
+
+<p class="small" style="text-align:center">Mon Atelier · Les données sont enregistrées sur cet appareil.</p>
 
 <script>
-let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
-let recipes=JSON.parse(localStorage.getItem('recipes')||'[]');
+const DB_NAME = "MonAtelierDB";
+const STORE = "recipes";
+let db;
+let recipes = [];
+let editingId = null;
+let currentId = null;
 
-function saveData(){
-localStorage.setItem('tasks',JSON.stringify(tasks));
-localStorage.setItem('recipes',JSON.stringify(recipes));
+function openDatabase(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(DB_NAME,1);
+    request.onupgradeneeded=()=>{
+      const database=request.result;
+      if(!database.objectStoreNames.contains(STORE)){
+        database.createObjectStore(STORE,{keyPath:"id"});
+      }
+    };
+    request.onsuccess=()=>{db=request.result;resolve(db);};
+    request.onerror=()=>reject(request.error);
+  });
+}
+function storeRecipe(recipe){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readwrite");
+    tx.objectStore(STORE).put(recipe);
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+function getAllRecipes(){
+  return new Promise((resolve,reject)=>{
+    const request=db.transaction(STORE,"readonly").objectStore(STORE).getAll();
+    request.onsuccess=()=>resolve(request.result||[]);
+    request.onerror=()=>reject(request.error);
+  });
+}
+function removeRecipe(id){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readwrite");
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function makeId(){
+  return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+
+/* PLANNING */
+let tasks=JSON.parse(localStorage.getItem("atelierTasks")||"[]");
+function saveTasks(){
+  localStorage.setItem("atelierTasks",JSON.stringify(tasks));
 }
 function addTask(){
-let v=document.getElementById('task').value.trim();
-if(!v)return;
-tasks.push({name:v,done:false});
-document.getElementById('task').value='';
-saveData();renderTasks();
+  const input=document.getElementById("taskInput");
+  const name=input.value.trim();
+  if(!name)return;
+  tasks.push({name,done:false});
+  input.value="";
+  saveTasks();
+  renderTasks();
+}
+function toggleTask(index){
+  tasks[index].done=!tasks[index].done;
+  saveTasks();
+  renderTasks();
+}
+function deleteTask(index){
+  tasks.splice(index,1);
+  saveTasks();
+  renderTasks();
 }
 function renderTasks(){
-document.getElementById('tasks').innerHTML=tasks.map((t,i)=>
-`<div class="recipe"><label><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleTask(${i})"> ${t.done?'<s>':''}${escapeHTML(t.name)}${t.done?'</s>':''}</label></div>`
-).join('');
+  document.getElementById("taskList").innerHTML=tasks.map((task,index)=>`
+    <div class="task">
+      <label>
+        <input type="checkbox" style="width:auto;margin:0 8px 0 0"
+          ${task.done?"checked":""} onchange="toggleTask(${index})">
+        <span style="${task.done?"text-decoration:line-through;color:#888":""}">${esc(task.name)}</span>
+      </label>
+      <button class="secondary" onclick="deleteTask(${index})">Retirer</button>
+    </div>`).join("");
 }
-function toggleTask(i){tasks[i].done=!tasks[i].done;saveData();renderTasks();}
-function showForm(){
-  document.getElementById('form').removeAttribute('hidden');
+
+/* RECETTES */
+async function refreshRecipes(){
+  recipes=await getAllRecipes();
+  renderRecipes();
 }
-function hideForm(){document.getElementById('form').hidden=true;}
-function saveRecipe(){
-let name=document.getElementById('name').value.trim();
-let ingredients=document.getElementById('ingredients').value.trim();
-let steps=document.getElementById('steps').value.trim();
-if(!name){alert('Entre le nom de la recette');return;}
-recipes.push({name,ingredients,steps});
-saveData();renderRecipes();
-document.getElementById('name').value='';
-document.getElementById('ingredients').value='';
-document.getElementById('steps').value='';
-hideForm();
-}
-function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderRecipes(){
-document.getElementById('recipes').innerHTML=recipes.map(r=>
-`<div class="recipe"><h3>${escapeHTML(r.name)}</h3><b>Ingrédients</b><p>${escapeHTML(r.ingredients).replace(/\n/g,'<br>')}</p><b>Fabrication</b><p>${escapeHTML(r.steps).replace(/\n/g,'<br>')}</p></div>`
-).join('');
+  const list=document.getElementById("recipeList");
+  if(!recipes.length){
+    list.innerHTML='<p class="small">Aucune recette enregistrée pour le moment.</p>';
+    return;
+  }
+  list.innerHTML=recipes.map(recipe=>`
+    <div class="recipe-card">
+      <strong>${esc(recipe.name)}</strong>
+      <div class="small">${esc(recipe.category)} · ${recipe.pieces||"—"} pièces · ${recipe.weight||"—"} g par pâton</div>
+      <button onclick="showRecipe('${recipe.id}')">Ouvrir la fiche</button>
+    </div>`).join("");
 }
-renderTasks();renderRecipes();
+function newRecipe(){
+  editingId=null;
+  document.getElementById("formTitle").textContent="Nouvelle recette";
+  document.getElementById("recipeName").value="";
+  document.getElementById("recipeCategory").value="Pains courants";
+  document.getElementById("recipePieces").value="";
+  document.getElementById("recipeWeight").value="";
+  document.getElementById("recipeIngredients").value="";
+  document.getElementById("recipeParameters").value="";
+  document.getElementById("stepsContainer").innerHTML="";
+  addStep();
+  document.getElementById("recipeDetail").classList.add("hidden");
+  document.getElementById("recipeForm").classList.remove("hidden");
+  document.getElementById("recipeForm").scrollIntoView({behavior:"smooth"});
+}
+function addStep(title="",description="",existingPhotos=[]){
+  const container=document.getElementById("stepsContainer");
+  const card=document.createElement("div");
+  card.className="step-card";
+  const existing=JSON.stringify(existingPhotos);
+  card.innerHTML=`
+    <label>Titre de l'étape</label>
+    <input class="stepTitle" placeholder="Ex. : Pétrissage" value="${esc(title)}">
+    <label>Instructions et paramètres</label>
+    <textarea class="stepDescription" placeholder="Décris précisément cette étape...">${esc(description)}</textarea>
+    <label>Photos de cette étape</label>
+    <input class="stepPhotos" type="file" accept="image/*" multiple>
+    <input class="existingPhotos" type="hidden">
+    <div class="photos existingPreview"></div>
+    <button class="danger" type="button" onclick="this.closest('.step-card').remove()">Supprimer cette étape</button>`;
+  card.querySelector(".existingPhotos").value=existing;
+  const preview=card.querySelector(".existingPreview");
+  existingPhotos.forEach(photo=>{
+    const img=document.createElement("img");
+    img.src=photo;
+    preview.appendChild(img);
+  });
+  container.appendChild(card);
+}
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function saveRecipe(){
+  const name=document.getElementById("recipeName").value.trim();
+  if(!name){alert("Indique le nom de la recette.");return;}
+  const stepCards=[...document.querySelectorAll(".step-card")];
+  const steps=[];
+  for(const card of stepCards){
+    const title=card.querySelector(".stepTitle").value.trim();
+    const description=card.querySelector(".stepDescription").value.trim();
+    let photos=[];
+    try{photos=JSON.parse(card.querySelector(".existingPhotos").value||"[]");}catch(e){}
+    const files=[...card.querySelector(".stepPhotos").files];
+    for(const file of files){photos.push(await fileToDataURL(file));}
+    if(title||description||photos.length){
+      steps.push({title,description,photos});
+    }
+  }
+  const old=recipes.find(r=>r.id===editingId);
+  const recipe={
+    id:editingId||makeId(),
+    name,
+    category:document.getElementById("recipeCategory").value,
+    pieces:document.getElementById("recipePieces").value,
+    weight:document.getElementById("recipeWeight").value,
+    ingredients:document.getElementById("recipeIngredients").value,
+    parameters:document.getElementById("recipeParameters").value,
+    steps,
+    created:old?.created||new Date().toISOString(),
+    updated:new Date().toISOString()
+  };
+  try{
+    await storeRecipe(recipe);
+    await refreshRecipes();
+    cancelForm();
+    alert("Recette enregistrée sur cet appareil !");
+  }catch(error){
+    alert("L'enregistrement a échoué. Vérifie l'espace disponible sur l'iPhone.");
+  }
+}
+function cancelForm(){
+  document.getElementById("recipeForm").classList.add("hidden");
+}
+function showRecipe(id){
+  currentId=id;
+  const r=recipes.find(item=>item.id===id);
+  if(!r)return;
+  let html=`
+    <h2>🥖 ${esc(r.name)}</h2>
+    <p class="small">${esc(r.category)} · ${r.pieces||"—"} pièces · ${r.weight||"—"} g par pâton</p>
+    <h3>Composition et ingrédients</h3>
+    <p>${esc(r.ingredients).replace(/\n/g,"<br>")||"Non renseignés"}</p>
+    <h3>Paramètres professionnels</h3>
+    <p>${esc(r.parameters).replace(/\n/g,"<br>")||"Non renseignés"}</p>
+    <h3>Étapes de fabrication</h3>`;
+  if(!r.steps.length)html+="<p class='small'>Aucune étape renseignée.</p>";
+  r.steps.forEach((step,index)=>{
+    html+=`<div class="step-card"><h4>${index+1}. ${esc(step.title)}</h4>
+      <p>${esc(step.description).replace(/\n/g,"<br>")}</p><div class="photos">`;
+    (step.photos||[]).forEach(photo=>{html+=`<img src="${photo}" alt="Photo de l'étape">`;});
+    html+="</div></div>";
+  });
+  document.getElementById("detailContent").innerHTML=html;
+  document.getElementById("recipeForm").classList.add("hidden");
+  document.getElementById("recipeDetail").classList.remove("hidden");
+  document.getElementById("recipeDetail").scrollIntoView({behavior:"smooth"});
+}
+function editCurrentRecipe(){
+  const r=recipes.find(item=>item.id===currentId);
+  if(!r)return;
+  editingId=r.id;
+  document.getElementById("formTitle").textContent="Modifier la recette";
+  document.getElementById("recipeName").value=r.name;
+  document.getElementById("recipeCategory").value=r.category;
+  document.getElementById("recipePieces").value=r.pieces;
+  document.getElementById("recipeWeight").value=r.weight;
+  document.getElementById("recipeIngredients").value=r.ingredients;
+  document.getElementById("recipeParameters").value=r.parameters;
+  document.getElementById("stepsContainer").innerHTML="";
+  r.steps.forEach(step=>addStep(step.title,step.description,step.photos||[]));
+  if(!r.steps.length)addStep();
+  document.getElementById("recipeDetail").classList.add("hidden");
+  document.getElementById("recipeForm").classList.remove("hidden");
+  document.getElementById("recipeForm").scrollIntoView({behavior:"smooth"});
+}
+async function deleteCurrentRecipe(){
+  if(!confirm("Supprimer définitivement cette recette de cet iPhone ?"))return;
+  await removeRecipe(currentId);
+  document.getElementById("recipeDetail").classList.add("hidden");
+  await refreshRecipes();
+}
+function closeDetail(){
+  document.getElementById("recipeDetail").classList.add("hidden");
+}
+
+/* DÉMARRAGE */
+async function startApp(){
+  renderTasks();
+  try{
+    await openDatabase();
+    await refreshRecipes();
+  }catch(error){
+    alert("Le stockage des recettes n'est pas disponible dans ce navigateur.");
+  }
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+}
+startApp();
 </script>
 </body>
 </html>
