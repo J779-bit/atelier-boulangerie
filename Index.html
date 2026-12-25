@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#49372A">
+  <title>Mon Atelier Boulangerie</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f7f1e8;
+      color: #49372a;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      background: #49372a;
+      color: white;
+      padding: 22px;
+      border-radius: 18px;
+    }
+    h1 { font-size: 25px; }
+    .card {
+      background: white;
+      padding: 18px;
+      margin-top: 16px;
+      border-radius: 15px;
+    }
+    button {
+      background: #49372a;
+      color: white;
+      border: 0;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+    input {
+      padding: 10px;
+      width: 90%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🥖 Mon Atelier</h1>
+    <p>Mon planning boulangerie</p>
+  </header>
+
+  <section class="card">
+    <h2>📅 Mon planning</h2>
+    <p>Organise tes fabrications quotidiennes.</p>
+    <input id="tache" placeholder="Nouvelle fabrication">
+    <button onclick="ajouterTache()">Ajouter</button>
+    <ul id="liste"></ul>
+  </section>
+
+  <section class="card">
+    <h2>📖 Mes recettes</h2>
+    <button onclick="recette('Baguette tradition')">Baguette tradition</button>
+    <button onclick="recette('Pain complet')">Pain complet</button>
+    <button onclick="recette('Pain de campagne')">Pain de campagne</button>
+    <button onclick="recette('Pain aux céréales')">Pain aux céréales</button>
+    <div id="details"></div>
+  </section>
+
+  <script>
+    function ajouterTache() {
+      const champ = document.getElementById('tache');
+      if (!champ.value.trim()) return;
+      const li = document.createElement('li');
+      li.textContent = champ.value;
+      li.onclick = () => li.style.textDecoration =
+        'line-through';
+      document.getElementById('liste').appendChild(li);
+      champ.value = '';
+    }
+
+    function recette(nom) {
+      document.getElementById('details').innerHTML =
+        '<h3>' + nom + '</h3>' +
+        '<p>Cette fiche accueillera les ingrédients, ' +
+        'les étapes et les photos de fabrication.</p>';
+    }
+  </script>
+</body>
+</html>
+
+
